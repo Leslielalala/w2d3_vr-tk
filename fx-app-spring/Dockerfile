@@ -6,6 +6,9 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+RUN useradd --system --create-home --uid 10001 appuser
 COPY --from=build /app/target/*.jar app.jar
+RUN chown appuser:appuser /app/app.jar
+USER appuser
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
